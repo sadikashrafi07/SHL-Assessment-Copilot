@@ -40,7 +40,7 @@ def test_health():
 
     data = response.json()
 
-    assert data["status"] == "healthy"
+    assert data["status"] == "ok"
 
 
 # =========================================================

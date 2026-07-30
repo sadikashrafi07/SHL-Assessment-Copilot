@@ -1,4 +1,4 @@
-from app.services.retrieval import (
+from app.services.assignment_agent import (
     retrieve_assessments
 )
 

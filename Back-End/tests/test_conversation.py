@@ -1,4 +1,4 @@
-from app.services.conversation import (
+from app.services.assignment_agent import (
     build_conversation_response
 )
 

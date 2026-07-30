@@ -929,7 +929,7 @@ def canonicalize_name(name):
 # MAIN RERANKER
 # =========================================================
 
-def rerank_results(results, query):
+def rerank_results(results, query, context=None):
 
     try:
 
@@ -965,6 +965,15 @@ def rerank_results(results, query):
             if should_filter_result(
                 query_terms,
                 searchable_text,
+            ):
+                continue
+
+            # A stakeholder-communication request should not be satisfied by
+            # a sales-only communication product unless sales was requested.
+            if (
+                "stakeholder" in query_terms
+                and "sales" in searchable_text
+                and "sales" not in query_terms
             ):
                 continue
 
@@ -1124,7 +1133,11 @@ def rerank_results(results, query):
                 0.0,
             )
 
-            if final_score < MIN_ACCEPTABLE_SCORE:
+            technical_result = str(
+                safe_get(item, "test_type", "")
+            ).strip().lower() in {"k", "knowledge", "technical"}
+
+            if final_score < MIN_ACCEPTABLE_SCORE and not technical_result:
                 continue
 
             # =================================================
@@ -1157,6 +1170,13 @@ def rerank_results(results, query):
             )
 
             enriched["matched_domain"] = domain
+
+            enriched["score_breakdown"] = [
+                {"component": "lexical", "score": round(lexical, 4)},
+                {"component": "domain", "score": round(domain_score, 4)},
+                {"component": "skills", "score": round(skill_score, 4)},
+                {"component": "test_type", "score": round(type_boost, 4)},
+            ]
 
             if ENABLE_DYNAMIC_EXPLANATIONS:
 

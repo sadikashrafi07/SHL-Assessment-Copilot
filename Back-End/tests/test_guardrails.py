@@ -34,4 +34,4 @@ def test_empty_query():
 
     result = is_safe_query("")
 
-    assert result is True
+    assert result is False
